@@ -1,4 +1,4 @@
-package transport.entity;
+package transport.model.entity;
 
 import jakarta.persistence.*;
 

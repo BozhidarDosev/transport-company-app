@@ -10,25 +10,25 @@ public class MainMenu {
         while (true) {
             System.out.println("""
                 ===== TRANSPORT COMPANY SYSTEM =====
-                1. Управление на компании
-                2. Управление на служители
-                3. Управление на превози
-                4. Справки
-                0. Изход
+                1. Companies
+                2. Employees
+                3. Transport
+                4. Reports
+                0. Exit
                 """);
 
             int choice = scanner.nextInt();
 
             switch (choice) {
                 case 1 -> CompanyMenu.show();
-               // case 2 -> EmployeeMenu.show();
-                //case 3 -> TransportMenu.show();
+                case 2 -> EmployeeMenu.show();
+                case 3 -> TransportMenu.show();
                 //case 4 -> ReportMenu.show();
                 case 0 -> {
-                    System.out.println("Изход...");
+                    System.out.println("Exiting...");
                     System.exit(0);
                 }
-                default -> System.out.println("Невалиден избор");
+                default -> System.out.println("Invalid choice!");
             }
         }
     }

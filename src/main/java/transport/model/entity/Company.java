@@ -1,4 +1,4 @@
-package transport.entity;
+package transport.model.entity;
 
 import jakarta.persistence.*;
 
@@ -29,4 +29,8 @@ public class Company {
     public void setRevenue(double revenue) {
         this.revenue = revenue;
     }
+    public void setName(String name) {
+        this.name = name;
+    }
+
 }

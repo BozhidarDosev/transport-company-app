@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="com.obiscr.chatgpt.settings.EasyCodeState">
+    <option name="projectFiles" value="$PROJECT_DIR$/src/main/java/transport/config/HibernateUtil.java;D:/Programming/Java/transport-company-app/src/main/java/transport/entity/Company.java;D:/Programming/Java/transport-company-app/src/main/java/transport/entity/Employee.java;D:/Programming/Java/transport-company-app/src/main/java/transport/entity/Transport.java;D:/Programming/Java/transport-company-app/src/main/java/transport/entity/Vehicle.java;D:/Programming/Java/transport-company-app/src/main/java/transport/repository/CompanyRepository.java;D:/Programming/Java/transport-company-app/src/main/java/transport/service/CompanyService.java;D:/Programming/Java/transport-company-app/src/main/java/transport/ui/CompanyMenu.java;D:/Programming/Java/transport-company-app/src/main/java/transport/ui/MainMenu.java;D:/Programming/Java/transport-company-app/src/main/java/transport/Main.java;D:/Programming/Java/transport-company-app/settings.gradle.kts" />
+  </component>
+</project>
