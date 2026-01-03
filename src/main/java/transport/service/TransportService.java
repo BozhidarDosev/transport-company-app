@@ -1,13 +1,13 @@
 package transport.service;
 
+import transport.model.dto.transport.TransportCreateRequest;
 import transport.model.entity.Company;
 import transport.model.entity.Employee;
 import transport.model.entity.Transport;
 import transport.repository.CompanyRepository;
 import transport.repository.EmployeeRepository;
 import transport.repository.TransportRepository;
-
-import java.time.LocalDate;
+import transport.validation.ValidationHelper;
 import java.util.List;
 
 public class TransportService {
@@ -16,23 +16,38 @@ public class TransportService {
     private final EmployeeRepository employeeRepository = new EmployeeRepository();
     private final CompanyRepository companyRepository = new CompanyRepository();
 
-    public void createTransport(
-            String start,
-            String end,
-            LocalDate dep,
-            LocalDate arr,
-            double price,
-            double cargoWeight,
-            Long driverId,
-            Long companyId
-    ) {
-        Employee driver = employeeRepository.findById(driverId);
-        Company company = companyRepository.findById(companyId);
+    public void createTransport(TransportCreateRequest request) {
+        ValidationHelper.validate(request);
 
-        transportRepository.save(
-                new Transport(start, end, dep, arr, price, cargoWeight, driver, company)
+        Company company = companyRepository.findById(request.getCompanyId());
+        if (company == null) {
+              throw new IllegalArgumentException("Company not found");
+        }
+
+        Employee driver = employeeRepository.findById(request.getDriverId());
+        if (driver == null) {
+            throw new IllegalArgumentException("Driver not found");
+        }
+
+        if (request.getArrival().isBefore(request.getDeparture())) {
+            throw new IllegalArgumentException("Arrival date cannot be before departure date");
+        }
+
+        Transport transport = new Transport(
+                request.getFromLocation(),
+                request.getToLocation(),
+                request.getDeparture(),
+                request.getArrival(),
+                request.getPrice(),
+                request.getCargoWeight() != null ? request.getCargoWeight() : 0.0,
+                driver,
+                company,
+                request.getVehicleId()
         );
+
+        transportRepository.save(transport);
     }
+
 
     public List<Transport> getAll() {
         return transportRepository.findAll();
@@ -44,8 +59,17 @@ public class TransportService {
 
     public void markPaid(Long transportId) {
         Transport t = transportRepository.findById(transportId);
+        if (t == null) {
+            throw new IllegalArgumentException("Transport not found");
+        }
         t.markPaid();
+
+        Company company = t.getCompany();
+        company.setRevenue(company.getRevenue() + t.getPrice());
+
+        // 3. Persist
         transportRepository.update(t);
+        companyRepository.update(company);
     }
 
     public void deleteTransport(Long id) {

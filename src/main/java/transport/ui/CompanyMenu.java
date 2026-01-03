@@ -1,9 +1,9 @@
 package transport.ui;
 
+import transport.model.dto.company.CompanyCreateRequest;
+import transport.model.dto.company.CompanyEditRequest;
 import transport.model.entity.Company;
-import transport.repository.CompanyRepository;
 import transport.service.CompanyService;
-
 import java.util.List;
 import java.util.Scanner;
 
@@ -14,53 +14,73 @@ public class CompanyMenu {
 
     public static void show() {
         while (true) {
-            System.out.println("""
-            1. New company
-            2. Show all companies
-            3. Edit company
-            4. Delete company
-            5. Sort companies by name
-            6. Sort companies by revenue
-            0. Back
-            """);
+            try {
+                System.out.println("""
+                        1. New company
+                        2. Show all companies
+                        3. Edit company
+                        4. Delete company
+                        5. Sort companies by name
+                        6. Sort companies by revenue
+                        0. Back
+                        """);
 
-            int choice = scanner.nextInt();
-            scanner.nextLine();
+                int choice = scanner.nextInt();
+                scanner.nextLine();
 
-            switch (choice) {
-                case 1 -> createCompany();
-                case 2 -> list(service.getAllCompanies());
-                case 3 -> editCompany();
-                case 4 -> deleteCompany();
-                case 5 -> list(service.getCompaniesSortedByName());
-                case 6 -> list(service.getCompaniesSortedByRevenue());
-                case 0 -> { return; }
-                default -> System.out.println("Invalid option");
+                switch (choice) {
+                    case 1 -> createCompany();
+                    case 2 -> list(service.getAllCompanies());
+                    case 3 -> editCompany();
+                    case 4 -> deleteCompany();
+                    case 5 -> list(service.getCompaniesSortedByName());
+                    case 6 -> list(service.getCompaniesSortedByRevenue());
+                    case 0 -> {
+                        return;
+                    }
+                    default -> System.out.println("Invalid option");
+                }
+            } catch (RuntimeException e) {
+                System.out.println("Error: Wrong input.");
             }
         }
     }
 
     private static void createCompany() {
-        System.out.print("Name: ");
-        String name = scanner.nextLine();
+        try {
+            CompanyCreateRequest request = new CompanyCreateRequest();
 
-        service.createCompany(name);
-        System.out.println("Company '" + name + "'created");
+            System.out.print("Company name: ");
+            request.setName(scanner.nextLine());
+
+            service.createCompany(request);
+            System.out.println("Company created successfully");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Validation error: " + e.getMessage());
+        }
     }
 
+
     private static void editCompany() {
-        System.out.print("Company ID: ");
-        Long id = scanner.nextLong();
-        scanner.nextLine();
+        try {
+            CompanyEditRequest request = new CompanyEditRequest();
 
-        Company company = service.getCompanyById(id);
-        String oldCompanyName = company.getName();
+            System.out.print("Company ID: ");
+            request.setId(scanner.nextLong());
+            scanner.nextLine();
 
-        System.out.print("New name: ");
-        String newName = scanner.nextLine();
+            System.out.print("New name: ");
+            request.setName(scanner.nextLine());
 
-        service.updateCompany(id, newName);
-        System.out.println("Company name '" + oldCompanyName + "' has been changed to '" + newName +"'!" );
+            Company company = service.getCompanyById(request.getId());
+            String oldCompanyName = company.getName();
+
+            service.updateCompany(request);
+            System.out.println("Company name '" + oldCompanyName + "' has been changed to '" + request.getName() + "'!");
+        } catch (IllegalArgumentException e) {
+            System.out.println("Validation error: " + e.getMessage());
+        }
     }
 
     private static void deleteCompany() {

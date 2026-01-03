@@ -1,7 +1,10 @@
 package transport.model.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
 @Entity
 @Table(name = "companies")
 public class Company {
@@ -10,9 +13,11 @@ public class Company {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Setter
     @Column(nullable = false, unique = true)
     private String name;
 
+    @Setter
     private double revenue;
 
     public Company() {}
@@ -21,16 +26,4 @@ public class Company {
         this.name = name;
         this.revenue = 0;
     }
-
-    public Long getId() { return id; }
-    public String getName() { return name; }
-    public double getRevenue() { return revenue; }
-
-    public void setRevenue(double revenue) {
-        this.revenue = revenue;
-    }
-    public void setName(String name) {
-        this.name = name;
-    }
-
 }

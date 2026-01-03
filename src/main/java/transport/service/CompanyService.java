@@ -1,31 +1,40 @@
 package transport.service;
 
+import transport.model.dto.company.CompanyCreateRequest;
+import transport.model.dto.company.CompanyEditRequest;
 import transport.model.entity.Company;
 import transport.repository.CompanyRepository;
+import transport.repository.EmployeeRepository;
+import transport.validation.ValidationHelper;
 
 import java.util.List;
 
 public class CompanyService {
 
     private final CompanyRepository repository = new CompanyRepository();
+    private final EmployeeRepository employeeRepository = new EmployeeRepository();
 
-    public void createCompany(String name) {
-        if (name == null || name.isBlank()) {
-            throw new IllegalArgumentException("Please input a name.");
-        }
-        repository.save(new Company(name));
+    public void createCompany(CompanyCreateRequest request) {
+        ValidationHelper.validate(request);
+
+        Company company = new Company(request.getName());
+
+        repository.save(company);
     }
 
     public List<Company> getAllCompanies() {
         return repository.findAll();
     }
 
-    public void updateCompany(Long id, String newName) {
-        Company company = repository.findById(id);
+    public void updateCompany(CompanyEditRequest request) {
+        ValidationHelper.validate(request);
+
+        Company company = repository.findById(request.getId());
         if (company == null) {
             throw new IllegalArgumentException("Company not found");
         }
-        company.setName(newName);
+
+        company.setName(request.getName());
         repository.update(company);
     }
 
@@ -34,6 +43,11 @@ public class CompanyService {
         if (company == null) {
             throw new IllegalArgumentException("Company not found");
         }
+
+        if (!employeeRepository.findByCompanyId(id).isEmpty()) {
+            throw new IllegalStateException("Cannot delete company with employees");
+        }
+
         repository.delete(company);
     }
 
